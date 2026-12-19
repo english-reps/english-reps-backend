@@ -24,6 +24,12 @@ def test_provider_database_url_does_not_weaken_production_validation():
 def test_render_blueprint_uses_liveness_probe_and_valid_startup_script():
     render_yaml = (ROOT / "render.yaml").read_text(encoding="utf-8")
     assert "healthCheckPath: /api/v1/health/live" in render_yaml
+    assert "key: GEMINI_API_KEY" in render_yaml
     script = ROOT / "scripts" / "start-render.sh"
     result = subprocess.run(["sh", "-n", str(script)], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stderr
+
+
+def test_empty_gemini_api_key_normalizes_to_none():
+    settings = Settings(gemini_api_key="   ")  # type: ignore[arg-type]
+    assert settings.gemini_api_key is None
