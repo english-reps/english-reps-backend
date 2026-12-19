@@ -36,7 +36,11 @@ class Settings(BaseSettings):
                 value = "postgresql+asyncpg://" + value[len(prefix) :]
                 break
         parts = urlsplit(value)
-        query = [("ssl" if key == "sslmode" else key, item) for key, item in parse_qsl(parts.query)]
+        query = [
+            ("ssl" if key == "sslmode" else key, item)
+            for key, item in parse_qsl(parts.query)
+            if key != "channel_binding"
+        ]
         return urlunsplit(parts._replace(query=urlencode(query)))
 
     @model_validator(mode="after")

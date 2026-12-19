@@ -7,3 +7,6 @@ __pycache__/
 .env.*
 !.env.example
 *.pyc
+node_modules/
+.neon
+.agents/skills/

@@ -1,10 +1,10 @@
 import asyncio
 
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
 from app.core.config import get_settings
+from app.db.session import create_db_engine
 from app.models.entities import Base
 
 
@@ -15,7 +15,7 @@ def migrate(connection):
 
 
 async def online():
-    engine = create_async_engine(get_settings().database_url)
+    engine = create_db_engine(get_settings().database_url)
     async with engine.connect() as connection:
         # Free hosting runs migrations during startup. Serialize overlapping
         # deploys with a session-level PostgreSQL lock, released on disconnect.
