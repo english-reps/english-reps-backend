@@ -22,9 +22,9 @@ projects:
               - key: COOKIE_SECURE
                 value: 'true'
               - key: DATABASE_URL
-                fromDatabase:
-                  name: english-reps-db-staging
-                  property: connectionString
+                # External Neon staging URL: set securely on the API service.
+                # Existing services need a manual value update; sync does not prompt again.
+                sync: false
               # Exact frontend HTTPS origin as JSON, e.g. ["https://<actual-host>"]
               # Fill after Render has assigned the frontend URL; never use a wildcard.
               - key: ALLOWED_ORIGINS
@@ -51,6 +51,8 @@ projects:
                   name: english-reps-api-staging
                   envVarKey: RENDER_EXTERNAL_URL
 
+        # Legacy database retained for data recovery until migration is verified.
+        # Do not delete it as part of switching DATABASE_URL.
         databases:
           - name: english-reps-db-staging
             region: singapore

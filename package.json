@@ -1,0 +1,10 @@
+{
+  "name": "english-reps-neon-tooling",
+  "type": "module",
+  "private": true,
+  "description": "Development tooling for neon.ts; the API runtime remains Python",
+  "devDependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30"
+  }
+}

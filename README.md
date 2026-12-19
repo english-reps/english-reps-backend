@@ -97,6 +97,9 @@ See [architecture](docs/architecture.md) and [API contract](docs/api-contract.md
 ## Render staging deployment
 
 See [Render staging guide](docs/render-staging.md) for hosted HTTPS URLs without renting a server.
+
+For the external PostgreSQL setup and data-preserving cutover, see
+[Neon staging setup](docs/neon-staging.md). Local Compose can continue using its own database.
 The backend repo owns `render.yaml`; both services follow `develop` after CI passes.
 This requires a Render account and GitHub repository authorization; a committed YAML file alone
 does not create a running site. The free PostgreSQL database expires after 30 days.
