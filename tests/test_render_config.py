@@ -1,9 +1,11 @@
+import ssl
 import subprocess
 from pathlib import Path
 
 import pytest
 
 from app.core.config import Settings
+from app.db.session import connection_args
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -19,6 +21,19 @@ def test_provider_database_url_does_not_weaken_production_validation():
         Settings(
             database_url="postgresql://user:pw@host/db", app_env="production", cookie_secure=False
         )
+
+
+def test_verify_full_uses_system_trust_and_checks_hostname():
+    settings = Settings(database_url="postgresql://user:pw@host/db?sslmode=verify-full")
+    context = connection_args(settings.database_url)["ssl"]
+    assert isinstance(context, ssl.SSLContext)
+    assert context.verify_mode == ssl.CERT_REQUIRED
+    assert context.check_hostname is True
+    assert context.get_ca_certs()
+
+
+def test_local_database_does_not_force_tls():
+    assert connection_args("postgresql+asyncpg://user:pw@localhost/db") == {}
 
 
 def test_render_blueprint_uses_liveness_probe_and_valid_startup_script():

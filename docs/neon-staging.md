@@ -49,6 +49,9 @@ The placeholders are not credentials. Neon console's libpq `channel_binding` que
 option is not accepted by asyncpg; select a driver-compatible connection string.
 Keep encoded credentials intact and retain TLS certificate/hostname validation.
 Application settings also normalize `postgresql://` and `sslmode=verify-full`.
+For `verify-full`, the backend supplies Python's default SSL context so the system
+CA store is used with certificate and hostname checks. It does not depend on
+`~/.postgresql/root.crt` being present in the container.
 
 Use the direct endpoint for Alembic and backups. The current Render startup runs
 Alembic followed by Uvicorn with one `DATABASE_URL`, so this setup uses that direct
