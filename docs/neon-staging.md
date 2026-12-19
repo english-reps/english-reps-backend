@@ -45,13 +45,12 @@ and hostname validation:
 DATABASE_URL=postgresql+asyncpg://ROLE:PASSWORD@DIRECT_NEON_HOST/neondb?ssl=verify-full
 ```
 
-The placeholders are not credentials. Neon console's libpq `channel_binding` query
-option is not accepted by asyncpg; select a driver-compatible connection string.
-Keep encoded credentials intact and retain TLS certificate/hostname validation.
-Application settings also normalize `postgresql://` and `sslmode=verify-full`.
-For `verify-full`, the backend supplies Python's default SSL context so the system
-CA store is used with certificate and hostname checks. It does not depend on
-`~/.postgresql/root.crt` being present in the container.
+The placeholders are not credentials. Application settings normalize `postgresql://`
+to `postgresql+asyncpg://`, translate `sslmode` to `ssl`, and strip libpq's
+`channel_binding` query option (which `asyncpg` does not accept) while preserving
+encoded credentials and TLS verification. For `verify-full` and `verify-ca`, both the
+API engine and Alembic migrations supply Python's default SSL context so the system CA
+store is used instead of requiring `~/.postgresql/root.crt` inside the container.
 
 Use the direct endpoint for Alembic and backups. The current Render startup runs
 Alembic followed by Uvicorn with one `DATABASE_URL`, so this setup uses that direct
