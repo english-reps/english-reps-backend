@@ -26,6 +26,10 @@ Mutations require exact configured Origin + X-CSRF-Token. Bootstrap csrf first; 
 | PATCH /mock-exams/{id} | yes | autosave `{answers,flagged_ids,played_keys,current_index,remaining_seconds}` -> `{exam}` | mock-exam |
 | POST /mock-exams/{id}/submit | yes | final snapshot -> server-graded completed `{exam}` | mock-exam |
 | DELETE /mock-exams/{id} | yes | `204`, deletes in-progress or completed mock exam | mock-exam / progress |
+| GET /study-plan | yes | `{plan: StudyPlan|null, gemini_configured: boolean}` for current user | study-plan |
+| POST /study-plan/generate | yes | `{current_score,target_score,duration_value,duration_unit,daily_minutes,weak_areas,use_site_history,notes}` -> `{plan}` via backend `GEMINI_API_KEY` | study-plan |
+| PATCH /study-plan/tasks | yes | `{completed_task_ids}` -> `{plan}` | study-plan |
+| DELETE /study-plan | yes | `204`, deletes current user's study plan | study-plan |
 
 User: `{id:UUID,email:string}`. Password length 12..128, email normalized/case-insensitive.
 Catalog preserves original shapes/IDs: vocabulary has id,word,senses[{pos,meaning}],example,

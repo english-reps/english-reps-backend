@@ -119,3 +119,115 @@ class MockExamOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     completed_at: datetime | None
+
+
+WeakArea = Literal[
+    "vocabulary",
+    "part1",
+    "part2",
+    "part3",
+    "part4",
+    "part5",
+    "part6",
+    "part7",
+    "time_management",
+]
+StudyTaskCategory = Literal["vocabulary", "listening", "reading", "mock_exam", "review"]
+
+
+class StudyPlanDailyItem(BaseModel):
+    activity: str
+    minutes: int = Field(ge=5, le=360)
+    tip: str
+
+
+class StudyPlanPhase(BaseModel):
+    phase_number: int = Field(ge=1, le=6)
+    title: str
+    week_range: str
+    goal_score: str
+    focus: str
+
+
+class StudyPlanTask(BaseModel):
+    id: str
+    title: str
+    description: str
+    category: StudyTaskCategory
+    target_part: int | None = Field(default=None, ge=1, le=7)
+    estimated_minutes: int = Field(ge=5, le=360)
+
+
+class StudyPlanWeekBlock(BaseModel):
+    block_index: int = Field(ge=1, le=12)
+    label: str
+    theme: str
+    milestone: str
+    tasks: list[StudyPlanTask] = Field(min_length=1, max_length=6)
+
+
+class StudyPlanData(BaseModel):
+    overview: str
+    target_listening_score: int = Field(ge=5, le=495)
+    target_reading_score: int = Field(ge=5, le=495)
+    daily_routine: list[StudyPlanDailyItem] = Field(min_length=1, max_length=6)
+    phases: list[StudyPlanPhase] = Field(min_length=1, max_length=5)
+    weeks: list[StudyPlanWeekBlock] = Field(min_length=1, max_length=12)
+    exam_tips: list[str] = Field(min_length=1, max_length=8)
+
+
+class StudyPlanGenerateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    current_score: int = Field(ge=10, le=985)
+    target_score: int = Field(ge=15, le=990)
+    duration_value: int = Field(ge=1, le=52)
+    duration_unit: Literal["months", "weeks"] = "months"
+    daily_minutes: int = Field(default=60, ge=15, le=360)
+    weak_areas: list[WeakArea] = Field(default_factory=list, max_length=9)
+    use_site_history: bool = True
+    notes: str = Field(default="", max_length=300)
+
+    @model_validator(mode="after")
+    def validate_goal(self) -> Self:
+        if self.current_score % 5 != 0 or self.target_score % 5 != 0:
+            raise ValueError("多益分數必須為 5 的倍數")
+        if self.target_score <= self.current_score:
+            raise ValueError("目標分數必須高於目前分數")
+        if self.duration_unit == "months" and self.duration_value > 12:
+            raise ValueError("月份準備期限最多為 12 個月")
+        self.weak_areas = list(dict.fromkeys(self.weak_areas))
+        self.notes = self.notes.strip()
+        return self
+
+    @property
+    def duration_weeks(self) -> int:
+        return self.duration_value * 4 if self.duration_unit == "months" else self.duration_value
+
+
+class StudyPlanTasksUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    completed_task_ids: list[str] = Field(max_length=200)
+
+
+class StudyPlanOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    current_score: int
+    target_score: int
+    duration_value: int
+    duration_unit: Literal["months", "weeks"]
+    duration_weeks: int
+    daily_minutes: int
+    weak_areas: list[WeakArea]
+    use_site_history: bool
+    notes: str
+    plan_data: StudyPlanData
+    completed_task_ids: list[str]
+    model_name: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class StudyPlanStatusOut(BaseModel):
+    plan: StudyPlanOut | None
+    gemini_configured: bool

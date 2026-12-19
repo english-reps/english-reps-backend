@@ -29,6 +29,11 @@ projects:
               # Fill after Render has assigned the frontend URL; never use a wildcard.
               - key: ALLOWED_ORIGINS
                 sync: false
+              # Gemini API key for AI study plan generation; fill in Render dashboard.
+              - key: GEMINI_API_KEY
+                sync: false
+              - key: GEMINI_MODEL
+                value: gemini-2.5-flash
           - type: web
             name: english-reps-web-staging
             runtime: docker

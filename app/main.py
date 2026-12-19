@@ -10,7 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
-from app.api.v1 import auth, catalog, mock_exams, progress
+from app.api.v1 import auth, catalog, mock_exams, progress, study_plan
 from app.core.errors import error_response, http_error, validation_error
 from app.db.session import engine
 from app.services.catalog import get_catalog
@@ -58,6 +58,7 @@ async def request_context(
         "/auth/" in request.url.path
         or "/progress" in request.url.path
         or "/mock-exams" in request.url.path
+        or "/study-plan" in request.url.path
     ):
         response.headers["Cache-Control"] = "no-store"
     return response
@@ -77,5 +78,5 @@ async def ready() -> dict[str, str]:
     return {"status": "ready"}
 
 
-for router in [auth.router, catalog.router, progress.router, mock_exams.router]:
+for router in [auth.router, catalog.router, progress.router, mock_exams.router, study_plan.router]:
     app.include_router(router, prefix="/api/v1")

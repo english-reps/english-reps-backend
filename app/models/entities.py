@@ -3,6 +3,7 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -102,4 +103,44 @@ class MockExam(Base):
         CheckConstraint("section IN ('listening', 'reading')"),
         CheckConstraint("status IN ('in_progress', 'completed')"),
         CheckConstraint("current_index >= 0 AND remaining_seconds >= 0 AND duration_seconds > 0"),
+    )
+
+
+class StudyPlan(Base):
+    __tablename__ = "study_plans"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    current_score: Mapped[int] = mapped_column(Integer, nullable=False)
+    target_score: Mapped[int] = mapped_column(Integer, nullable=False)
+    duration_value: Mapped[int] = mapped_column(Integer, nullable=False)
+    duration_unit: Mapped[str] = mapped_column(String(16), nullable=False)
+    duration_weeks: Mapped[int] = mapped_column(Integer, nullable=False)
+    daily_minutes: Mapped[int] = mapped_column(Integer, nullable=False)
+    weak_areas: Mapped[list[str]] = mapped_column(JSONB, default=list, nullable=False)
+    use_site_history: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    notes: Mapped[str] = mapped_column(String(300), default="", nullable=False)
+    plan_data: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    completed_task_ids: Mapped[list[str]] = mapped_column(JSONB, default=list, nullable=False)
+    model_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    __table_args__ = (
+        UniqueConstraint("user_id", name="uq_study_plans_user_id"),
+        CheckConstraint("current_score >= 10 AND current_score <= 985 AND current_score % 5 = 0"),
+        CheckConstraint(
+            "target_score >= 15 AND target_score <= 990 AND target_score % 5 = 0 "
+            "AND target_score > current_score"
+        ),
+        CheckConstraint("duration_unit IN ('months', 'weeks')"),
+        CheckConstraint(
+            "duration_value >= 1 AND duration_value <= 52 "
+            "AND duration_weeks >= 1 AND duration_weeks <= 52"
+        ),
+        CheckConstraint("daily_minutes >= 15 AND daily_minutes <= 360"),
     )

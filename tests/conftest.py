@@ -22,7 +22,8 @@ async def clean_database() -> AsyncIterator[None]:
     async with engine.begin() as connection:
         await connection.execute(
             text(
-                "TRUNCATE users, sessions, progress, study_events, mock_exams, auth_attempts CASCADE"
+                "TRUNCATE users, sessions, progress, study_events, mock_exams, "
+                "study_plans, auth_attempts CASCADE"
             )
         )
     yield
