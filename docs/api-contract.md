@@ -15,7 +15,7 @@ Mutations require exact configured Origin + X-CSRF-Token. Bootstrap csrf first; 
 | POST /auth/login | no | `{email,password}` -> `{user,csrf_token}` + session | login |
 | GET /auth/me | yes | `{id,email}` | shared account context |
 | POST /auth/logout | yes | 204, revoke session and clear cookies | shared header |
-| GET /catalog/vocabulary | no | `{entries: Vocabulary[]}` | practice/library |
+| GET /catalog/vocabulary | no | `{entries: Vocabulary[]}` | library |
 | GET /catalog/listening | no | `{entries: Listening[]}` (optional `?part=1..4`) | listening |
 | GET /catalog/reading | no | `{entries: Reading[]}` (optional `?part=5..7`) | reading |
 | GET /progress | yes | `{records: Progress[]}` for current user only | bookmarks / progress |
