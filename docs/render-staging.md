@@ -64,8 +64,8 @@ variables intact. Existing local Compose defaults (port 80 inside Nginx, api:800
 ## Acceptance on the actual deployed URLs
 
 1. Frontend healthz and API /api/v1/health/ready return 200; reload /login and /listening directly.
-2. On a phone, register an account and answer one vocabulary quiz and one listening question.
-3. Log into the same account on a computer; My Progress shows both records and the same counts.
+2. On a phone, register an account, star a word in the library and bookmark a listening question.
+3. Log into the same account on a computer; My Progress shows both bookmarks.
 4. Log in with a second account; it sees none of the first account's records.
 5. Log out, log in again and refresh; confirmed progress persists. Retry a failed submission; no
    double count. A third-party Origin is rejected, and cookie flags remain Secure/HttpOnly.

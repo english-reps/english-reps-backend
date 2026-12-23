@@ -245,6 +245,9 @@ async def test_generate_uses_header_key_site_history_and_persists_plan(
         assert "my-secret-gemini-key" not in str(sent.url)
         assert sent.headers["x-goog-api-key"] == "my-secret-gemini-key"
         sent_body = json.loads(sent.content.decode("utf-8"))
+        instructions = sent_body["systemInstruction"]["parts"][0]["text"]
+        assert "單字庫" in instructions
+        assert "單字練習" not in instructions
         prompt_text = sent_body["contents"][0]["parts"][0]["text"]
         assert "340 分" in prompt_text
         assert "P3 51%" in prompt_text

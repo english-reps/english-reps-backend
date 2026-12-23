@@ -2,7 +2,7 @@
 
 ## Product and scope
 For Traditional Chinese speaking TOEIC self-learners: retain the 1,000-word bank,
-30 original listening questions, vocabulary cards/quizzes and wrong-answer review.
+listening and reading practice, and starred vocabulary review.
 Add email/password registration, cookie sessions and private progress shared across devices.
 No email delivery, password reset, social login, payments or hosted deployment in this change.
 The existing public static Site stays on its current release until a host is selected.
@@ -46,7 +46,7 @@ progress on focus. Network errors never appear as successful saves. Logout clear
 No private progress is put in localStorage.
 
 ## Pages
-- /practice: vocabulary cards/quizzes with active star bookmarking.
+- / and /practice: redirect to /library.
 - /listening: TOEIC Listening Parts 1–4 practice, playback gate, transcript, and active star bookmarking.
 - /reading: TOEIC Reading Parts 5–7 practice, passages, explanations, and active star bookmarking.
 - /mock-exam: timed TOEIC Listening (100Q/45m) and Reading (100Q/75m) official-format mock exams with in-exam flagging, autosave/resume, server grading, post-exam review, and deletion.
