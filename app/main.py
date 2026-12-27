@@ -4,6 +4,7 @@ import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
+import asyncpg  # type: ignore[import-untyped]
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy import text
@@ -45,7 +46,10 @@ async def request_context(
             response = error_response(request, 413, "body_too_large", "請求資料過大。")
         else:
             response = await call_next(request)
-    except SQLAlchemyError:
+    except (SQLAlchemyError, asyncpg.PostgresError, TimeoutError, OSError):
+        logger.warning(
+            "Database unavailable during request; request_id=%s", request.state.request_id
+        )
         response = error_response(
             request, 503, "database_unavailable", "資料服務暫時無法使用，請稍後重試。"
         )

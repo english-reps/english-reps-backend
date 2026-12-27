@@ -388,3 +388,30 @@ async def test_mock_exam_lifecycle_isolation_and_delete(client):
     deleted = await client.delete(f"/api/v1/mock-exams/{exam['id']}")
     assert deleted.status_code == 204
     assert (await client.get("/api/v1/mock-exams")).json()["exams"] == []
+
+
+@pytest.mark.parametrize(
+    "exc_factory",
+    [
+        lambda: __import__("asyncpg").CannotConnectNowError(
+            "the database system is starting up"
+        ),
+        lambda: TimeoutError("SSL handshake timed out"),
+        lambda: ConnectionResetError("Connection reset by peer"),
+    ],
+)
+async def test_transient_asyncpg_and_socket_errors_return_503_database_unavailable(
+    client, monkeypatch, exc_factory
+):
+    import app.main as main_module
+
+    class FailingEngine:
+        def connect(self):
+            raise exc_factory()
+
+    monkeypatch.setattr(main_module, "engine", FailingEngine())
+    response = await client.get("/api/v1/health/ready")
+    assert response.status_code == 503
+    body = response.json()
+    assert body["error"]["code"] == "database_unavailable"
+    assert response.headers["x-request-id"]
